@@ -1,5 +1,5 @@
 ---
-name: skill_marp_beamer
+name: marp-beamer
 description: >
   Creates and edits Marp presentations with a beamer-style theme (dark-blue
   header bar, three-section footer, definition blocks, styled tables). Use this

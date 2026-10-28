@@ -18,7 +18,7 @@ This skill gives Claude a complete reference for:
 ## Skill structure
 
 ```
-skill_marp_beamer/
+marp-beamer/
 ├── SKILL.md                      # Entry point: routing table + critical rules
 ├── GUIDE_ZH.md                   # Chinese user guide
 ├── scripts/
@@ -43,6 +43,16 @@ Ask your agent:
 
 ```bash
 git clone https://github.com/chendakeng/claude-code-skill-marp-beamer ~/.claude/skills/claude-code-skill-marp-beamer
+```
+
+### DeepSeek Harness (DSH)
+
+DSH scans `~/.dsh/skills` and `~/.agents/skills` and requires a kebab-case
+`name:`, which is why the frontmatter reads `marp-beamer`. Point a symlink at
+the clone so updates propagate without copying:
+
+```bash
+ln -sfn ~/.claude/skills/claude-code-skill-marp-beamer ~/.dsh/skills/marp-beamer
 ```
 
 ## Quick start

@@ -18,7 +18,7 @@
 ## 技能结构
 
 ```
-skill_marp_beamer/
+marp-beamer/
 ├── SKILL.md                      # 入口：路由表 + 关键规则
 ├── GUIDE_ZH.md                   # 中文使用指南（本文件）
 ├── scripts/
