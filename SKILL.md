@@ -1,13 +1,9 @@
 ---
 name: marp-beamer
 description: >
-  Creates and edits Marp presentations with a beamer-style theme (dark-blue
-  header bar, three-section footer, definition blocks, styled tables). Use this
-  skill whenever the user is working on a Marp slide deck — whether writing
-  slides from scratch, fixing CSS bugs (shadow columns, gap lines), setting up
-  VS Code for Marp, customising colours or layout, or asking about any Marp /
-  Marpit directive or image syntax. Trigger even if the user just says "make me
-  some slides" or "I need a presentation" and they're in a Marp project.
+  Marp / Marpit syntax and beamer.css theme mechanics (header/footer,
+  definition blocks, tables, mathjax, local fonts, CSS debugging, CLI flags).
+  Pairs with the `presentation` skill for storytelling, visuals, and teaching.
 ---
 
 # Marp Beamer Skill
@@ -25,7 +21,7 @@ Read only the reference file(s) relevant to the current task. Do not load all fi
 | Copying the ready-to-use CSS file | `assets/beamer.css` |
 | Recolouring a deck for an institution | `references/beamer-css.md` (§ Customising the colour scheme) |
 | Rendering to PDF/PNG from the terminal | `references/marpit-syntax.md` (§ Rendering from the CLI) |
-| Checking slides after an edit | `marp --no-stdin … --images png` into a scratch folder, then view the changed pages (see § Rendering from the CLI) |
+| Checking slides after an edit | `marp --no-stdin … --images png` into a scratch folder, then view the changed pages (see § Rendering from the CLI); `scripts/check_deck.py` for empty slides |
 | Appendix TOC with clickable links + back buttons | `references/slide-templates.md` (§ Appendix navigation) |
 | Speaker notes + presenter mode | `references/marpit-syntax.md` (§ Speaker notes) |
 
@@ -206,6 +202,10 @@ rediscover.
    and falls back to a generic theme with exit code 0
 10. Check slides after each edit by rendering `--images png` into a scratch folder
     and viewing the changed pages: 4 s for a 50-slide deck
+11. Before calling a deck done, run `scripts/check_deck.py deck.md --theme-set <css>`
+    (ds env). Two `---` with nothing between them make an empty page that still
+    shows the carried-over header and footer, so it hides on a contact sheet; the
+    script flags it in the source and in the render, and exits 1
 
 **If the deck lives in a subfolder that may be opened as its own VS Code
 workspace, mirror `.vscode/beamer.css` and `.vscode/settings.json` into it too.**

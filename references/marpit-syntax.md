@@ -296,6 +296,13 @@ extension only. Omit the flag and the CLI silently falls back to Marp's generic
 default theme: no header bar, no footer, wrong colours, and **exit code 0**. A
 clean exit is not evidence the render worked. Open the PDF and look at it.
 
+**Empty slides come from doubled separators.** `---`, then only blank lines or
+comments, then `---` again renders as a page with nothing but the header and footer
+carried over from the slide before. It happens most when a deck is assembled by
+pasting slides from another deck (the pasted block ends with `---` and the next one
+starts with it). `scripts/check_deck.py deck.md --theme-set <css>` finds these in the
+source and flags nearly blank rendered pages; `--source-only` skips the render.
+
 Other flags worth knowing:
 
 | Flag | Why |
