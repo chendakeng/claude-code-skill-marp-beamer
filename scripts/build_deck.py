@@ -8,7 +8,9 @@ Usage (ds env):
 
 1. Outdated theme copies above the deck are brought up to date (sync_theme.py).
 2. A missing figure stops the build, so a good PDF is never replaced by one without its figures.
-3. Both files are built aside and moved into place together, only if both succeeded.
+3. Both files are built outside the deck's folder and written into place only if both succeeded.
+   Never build in a temporary subfolder of the deck and move the result out: iCloud applies the
+   later deletion of that subfolder to the moved file, and the PDF vanishes seconds after the build.
 4. Every speaker note must be in the HTML; then check_deck.py's findings are printed.
 
 Exit code 0: delivered, nothing flagged. 1: delivered, but look at the findings. 2: nothing written.
@@ -20,6 +22,7 @@ import html
 import mimetypes
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -96,7 +99,7 @@ def main():
 
     if not os.access(deck.parent, os.W_OK):
         stop(f"cannot write in {deck.parent}")
-    with tempfile.TemporaryDirectory(prefix=".build_", dir=deck.parent) as tmp:
+    with tempfile.TemporaryDirectory(prefix="marp_build_") as tmp:
         made = {}
         for ext in ("pdf", "html"):
             made[ext] = Path(tmp) / f"{deck.stem}.{ext}"
@@ -107,7 +110,7 @@ def main():
         made["html"].write_text(page, encoding="utf-8")
         for ext, f in made.items():
             size = f.stat().st_size / 1e6
-            os.replace(f, deck.with_suffix(f".{ext}"))
+            shutil.copyfile(f, deck.with_suffix(f".{ext}"))
             print(f"built {deck.stem}.{ext} ({size:.1f} MB)")
 
     notes = notes_in_source(text)

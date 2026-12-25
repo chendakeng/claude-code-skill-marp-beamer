@@ -155,6 +155,12 @@ class Build(Case):
         self.assertEqual(page.count("data:image/png;base64"), 3)
         self.assertNotIn("dot.png", page)
 
+    def test_not_built_inside_the_deck_folder(self):
+        # iCloud removes a file that was moved out of a folder deleted right after (2026-12-26)
+        source = (HERE / "build_deck.py").read_text(encoding="utf-8")
+        self.assertNotIn("dir=deck.parent", source)
+        self.assertNotIn("os.replace", source)
+
     def test_read_only_folder(self):
         f = self.deck("## One\n\ntext\n")
         os.chmod(self.dir, 0o555)

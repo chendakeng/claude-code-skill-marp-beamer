@@ -64,10 +64,8 @@ def state(css, now, known):
 
 
 def replace(target):
-    """Copy the theme in one step, so that no reader sees half a file."""
-    tmp = target.with_name(f".{target.name}.{os.getpid()}")
-    shutil.copyfile(THEME, tmp)
-    os.replace(tmp, target)
+    """Written in place: iCloud can lose a file that is swapped in by renaming."""
+    shutil.copyfile(THEME, target)
 
 
 def refresh_above(deck):
