@@ -50,7 +50,7 @@ git clone https://github.com/chendakeng/claude-code-skill-marp-beamer ~/.claude/
 1. 将 `assets/beamer.css` 复制到项目的 `.vscode/beamer.css`
 2. 创建 `.vscode/settings.json`：
    ```json
-   { "markdown.marp.themes": [".vscode/beamer.css"], "markdown.marp.html": true }
+   { "markdown.marp.themes": [".vscode/beamer.css"], "markdown.marp.html": "all" }
    ```
 3. 重载 VS Code（`Cmd+Shift+P → Reload Window`）
 4. 在 `.md` 文件中添加 frontmatter：

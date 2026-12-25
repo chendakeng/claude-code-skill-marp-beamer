@@ -410,7 +410,7 @@ class `center-table`, which ships in the theme:
 | 1 | 2 | 3 |
 ```
 
-All require `"markdown.marp.html": true` in `.vscode/settings.json`.
+All require `"markdown.marp.html": "all"` in `.vscode/settings.json`.
 
 ---
 

@@ -62,7 +62,7 @@ ln -sfn ~/.claude/skills/claude-code-skill-marp-beamer ~/.dsh/skills/marp-beamer
    ```json
    {
      "markdown.marp.themes": [".vscode/beamer.css"],
-     "markdown.marp.html": true
+     "markdown.marp.html": "all"
    }
    ```
 3. Reload VS Code (`Cmd+Shift+P → Reload Window`)
@@ -226,7 +226,7 @@ The theme ships two CSS utility classes for centering content. Unlike `![center]
 | 1 | 2 |
 ```
 
-All HTML-based utilities require `"markdown.marp.html": true` in `.vscode/settings.json`. After changing this setting, reload VS Code (`Cmd+Shift+P → Reload Window`).
+All HTML-based utilities require `"markdown.marp.html": "all"` in `.vscode/settings.json`. After changing this setting, reload VS Code (`Cmd+Shift+P → Reload Window`).
 
 > **Note on theme CSS vs frontmatter style:** Newly added utility classes in `beamer.css` require a VS Code window reload to take effect in the preview. Reload before concluding a class does not work; do not copy it into the frontmatter.
 

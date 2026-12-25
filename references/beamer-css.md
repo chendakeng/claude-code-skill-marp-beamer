@@ -389,7 +389,7 @@ element itself. `.center table` handles this automatically.
 | data  | data  |
 ```
 
-All require `"markdown.marp.html": true` in `.vscode/settings.json`.
+All require `"markdown.marp.html": "all"` in `.vscode/settings.json`.
 
 ---
 

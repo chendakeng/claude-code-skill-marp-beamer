@@ -162,7 +162,7 @@ an `alt` attribute CSS can target. The beamer theme provides two utility classes
 **Centering a markdown table** — tables cannot be wrapped in a `<div>`. Apply
 `<!-- _class: center-table -->` on the slide; the class ships in the theme.
 
-All require `"markdown.marp.html": true` in `.vscode/settings.json`.
+All require `"markdown.marp.html": "all"` in `.vscode/settings.json`.
 
 ---
 
@@ -246,9 +246,14 @@ Enable in `.vscode/settings.json`:
 
 ```json
 {
-    "markdown.marp.html": true
+    "markdown.marp.html": "all"
 }
 ```
+
+**The value is the string `"all"`, never `true`.** The extension accepts `"off"`, `"default"` and `"all"`; anything
+else counts as `"default"`, which keeps the tags but strips every `style="…"`, so a slide laid out with inline
+styles collapses into plain lines in the editor's preview and exports while the CLI build (`--html`) looks right.
+A workspace value also overrides a correct user setting.
 
 Then use HTML elements directly in slide bodies. Restart VS Code after changing
 this setting.
@@ -265,7 +270,7 @@ enables HTML:
     "markdown.marp.themes": [
         ".vscode/beamer.css"
     ],
-    "markdown.marp.html": true
+    "markdown.marp.html": "all"
 }
 ```
 

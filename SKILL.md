@@ -49,7 +49,7 @@ Level 2 — Per-slide (one slide only)
 Level 3 — Inline (specific element, word, or line)
   → Use <span style="..."> for words/phrases
   → Use <div class="center">, <div class="caption"> for block-level
-  → Requires "markdown.marp.html": true in .vscode/settings.json
+  → Requires "markdown.marp.html": "all" in .vscode/settings.json
 ```
 
 **Critical constraint:** `:root` variable overrides do NOT work inside `_class`
@@ -184,7 +184,7 @@ rediscover.
 1. Copy `assets/beamer.css` → `.vscode/beamer.css` in the project
 2. Create `.vscode/settings.json`:
    ```json
-   { "markdown.marp.themes": [".vscode/beamer.css"], "markdown.marp.html": true }
+   { "markdown.marp.themes": [".vscode/beamer.css"], "markdown.marp.html": "all" }
    ```
 3. Reload VS Code window (`Cmd+Shift+P → Reload Window`)
 4. Add frontmatter: `marp: true`, `theme: beamer`, `lang: zh-CN` or `en-US`, `math: mathjax`, `paginate: true`, `footer: '**Author** **Title** **Venue**'`.
@@ -209,6 +209,21 @@ rediscover.
 
 **If the deck lives in a subfolder that may be opened as its own VS Code
 workspace, mirror `.vscode/beamer.css` and `.vscode/settings.json` into it too.**
+
+## The deck must survive the editor's export
+
+The author reads, edits and exports decks by hand in VS Code or Positron. The editor uses the
+`.vscode/` of the folder that is **open**, usually the project root, not the one next to the deck.
+A clean CLI build therefore proves nothing about the author's export (2026-12-25: a deck passed
+every CLI check, and its editor export lost a slide's layout and the width of the hypothesis boxes).
+
+- `markdown.marp.html` is the string `"all"`; `true` is invalid and strips inline styles.
+- Every `.vscode/beamer.css` between the deck and the project root is the current theme. Bring an
+  old copy up to date, after checking the decks that rely on it.
+- Lay out blocks with classes in a `<style scoped>` on the slide. Keep `style="…"` for small touches
+  (a color, a size) whose loss would not break the slide.
+- `scripts/check_deck.py` checks the settings and theme copies above the deck. Run it before
+  handing over; `--fix-settings` corrects the html value.
 
 ---
 
