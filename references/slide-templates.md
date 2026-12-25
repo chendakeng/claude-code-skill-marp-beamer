@@ -367,6 +367,26 @@ and <span style="font-size: 0.85em; color: #888;">cannot be restored</span> by r
 
 ---
 
+### Two or more columns
+
+`cols` ships in the theme. Leave the blank lines, or the markdown inside is not rendered.
+
+```markdown
+<div class="cols">
+<div>
+
+**Left**
+- point
+
+</div>
+<div>
+
+![w:480](assets/figure.png)
+
+</div>
+</div>
+```
+
 ### Images: side-by-side (horizontal row)
 
 Use `<img>` tags inside a flex `<div>` — **not** Markdown `![]()` syntax,

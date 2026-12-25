@@ -341,7 +341,7 @@ File numbers count from the title slide, so with `_paginate: skip` on the title 
 footer page number N is file N+1.
 
 ```bash
-~/.claude/skills/claude-code-skill-marp-beamer/scripts/preview_slide.sh \
+~/.agents/skills/marp-beamer/scripts/preview_slide.sh \
   deck.md SLIDE_INDEX /abs/path/to/.vscode/beamer.css /scratch/out.png
 ```
 
@@ -354,21 +354,16 @@ The script needs the `marp` CLI and Google Chrome. Set `CHROME_BIN` for a Chrome
 - **The screenshot shows Marp's navigation bar** (a gray pill at the bottom center). It can cover
   the last line of a slide. Judge overflow by the text above it, or open the HTML in a browser.
 - **No render error was ever the deck's fault in this pipeline.** The apparent "slow renders"
-  were `marp` waiting on stdin. A non-zero exit from `marp` is the only real failure signal.
+  were `marp` waiting on stdin. A non-zero exit from `marp` is a real failure; exit 0 does not prove the slides are right (§ above).
 
 For styling work on one slide's CSS, extract that slide plus the frontmatter into a scratch `.md`
 and render that instead.
 
 ### Theme copies in sub-workspace folders
 
-A project keeps `beamer.css` at its root in `.vscode/`. If a subfolder (a
-conference folder, say) is ever opened as its own VS Code workspace, the extension
-looks for `.vscode/` relative to *that* folder and finds nothing. Mirror both
-`beamer.css` and `settings.json` into the subfolder's own `.vscode/`.
-
-The mirrored copy is a copy, so it can drift. When changing the theme, change
-every copy in the project in the same pass, and keep them identical to the
-skill's `assets/beamer.css` apart from deliberate, documented differences.
+The extension loads themes only from inside the folder that is open. Give each deck folder its own
+`.vscode/` with `scripts/sync_theme.py --setup <folder>`. Never edit a copy: change `assets/beamer.css`,
+and the copies follow (SKILL.md, "The deck must survive the editor's export").
 
 ---
 
@@ -376,6 +371,10 @@ skill's `assets/beamer.css` apart from deliberate, documented differences.
 
 Speaker notes are written as HTML comments at the end of each slide's content
 block. They are invisible on the slide but appear in presenter mode.
+
+Every comment that is not a directive becomes a note, including markers left for other tools
+(`<!-- v1-hide:start -->`). A note that starts like a setting in lower case (`title: ...`, `style: ...`)
+is swallowed as one; `build_deck.py` reports it.
 
 ```markdown
 ## Slide Title

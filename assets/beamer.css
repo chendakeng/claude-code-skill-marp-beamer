@@ -420,6 +420,10 @@ section.large-text  { font-size: 26px; }
 section.wide-defblock blockquote:has(> h4) { max-width: 100%; }
 section.wide-quote blockquote { max-width: 100%; }
 
+/* Columns: <div class="cols">, inside it one <div> per column, with blank lines around markdown */
+.cols { display: flex; gap: 1.5em; align-items: flex-start; }
+.cols > div { flex: 1; min-width: 0; }
+
 /* Side note: small muted text pushed to the bottom of the slide, above the footer, for asides.
    Leave blank lines inside the div so that markdown and math render:
      <div class="sidenote">

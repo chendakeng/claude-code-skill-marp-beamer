@@ -179,60 +179,63 @@ rediscover.
 
 ---
 
+## Every deck is delivered as three files
+
+`.md`, `.pdf` and `.html`, same name, same folder. The HTML is for presenting: it alone carries the
+speaker notes (`p` opens the presenter view). Its figures are embedded, so either file works alone on any
+computer. An HTML exported from the editor by hand links to `assets/` instead: keep it in the deck's folder.
+
+```bash
+PY=python3; M=<this skill>/scripts     # needs pyyaml
+$PY $M/build_deck.py deck.md     # after every round of edits, and before handing over
+```
+
+It refreshes outdated theme copies, stops when a figure is missing, builds both files, confirms that every
+speaker note is in the HTML, and reports empty slides, cut-off content, undefined classes and editor
+settings that would break the author's own export. Exit 0: delivered. 1: delivered, read the findings.
+2: nothing written, the old files are untouched. Then look at the changed pages as pictures
+(`marp --no-stdin deck.md --html --allow-local-files --theme-set <css> --images png -o <scratch>/p.png`):
+the script finds what is broken, not what is ugly.
+
 ## Quick-start checklist for a new deck
 
-1. Copy `assets/beamer.css` → `.vscode/beamer.css` in the project
-2. Create `.vscode/settings.json`:
-   ```json
-   { "markdown.marp.themes": [".vscode/beamer.css"], "markdown.marp.html": "all" }
-   ```
-3. Reload VS Code window (`Cmd+Shift+P → Reload Window`)
-4. Add frontmatter: `marp: true`, `theme: beamer`, `lang: zh-CN` or `en-US`, `math: mathjax`, `paginate: true`, `footer: '**Author** **Title** **Venue**'`.
+1. `$PY $M/sync_theme.py --setup <deck folder>`: gives the folder its `.vscode/` (theme and settings).
+   The author then reloads the editor window once (`Cmd+Shift+P → Reload Window`)
+2. Frontmatter: `marp: true`, `theme: beamer`, `lang: zh-CN` or `en-US`, `math: mathjax`, `paginate: true`, `footer: '**Author** **Title** **Venue**'`.
    **No `# comments` on directive lines**: Marp keeps them as part of the value, which silently
    drops `theme:` and corrupts `lang:`
-5. Add a palette to the frontmatter `style:` block — 9 colour tokens, all together
-   (`references/beamer-css.md` § Customising the colour scheme). Nothing else
-   belongs there: the `section.*` utility classes are already in the theme.
-6. First slide: `<!-- _class: title -->`
-7. Each section: `<!-- header: 'Section Name' -->` (local — persists forward)
-8. Blank header on one slide: `<!-- _header: '' -->` (spot — this slide only)
-9. Render with `--no-stdin` and `--theme-set` pointing at the CSS. Without
-   `--no-stdin`, a non-terminal shell (any agent tool call) leaves `marp` waiting
-   on stdin with no error; without `--theme-set` the CLI ignores `settings.json`
-   and falls back to a generic theme with exit code 0
-10. Check slides after each edit by rendering `--images png` into a scratch folder
-    and viewing the changed pages: 4 s for a 50-slide deck
-11. Before calling a deck done, run `scripts/check_deck.py deck.md --theme-set <css>`
-    (ds env). Two `---` with nothing between them make an empty page that still
-    shows the carried-over header and footer, so it hides on a contact sheet; the
-    script flags it in the source and in the render, and exits 1
-
-**If the deck lives in a subfolder that may be opened as its own VS Code
-workspace, mirror `.vscode/beamer.css` and `.vscode/settings.json` into it too.**
+3. Palette in the frontmatter `style:` block: 9 colour tokens, all together
+   (`references/beamer-css.md` § Customising the colour scheme). The `section.*` utility classes are already in the theme
+4. First slide: `<!-- _class: title -->`
+5. Each section: `<!-- header: 'Section Name' -->` (persists forward); `<!-- _header: '' -->` blanks one slide
+   (a closing "Thanks" slide inherits the last header otherwise)
+6. Speaker notes: a comment at the end of the slide, with a blank line before it
+7. Build with `build_deck.py`. When calling `marp` directly, always pass `--no-stdin` (otherwise an agent's shell
+   hangs without an error), `--html` (otherwise inline styles are dropped) and `--theme-set`, after the deck's
+   path (it takes every path that follows it; without it the CLI uses a generic theme and still exits 0)
 
 ## The deck must survive the editor's export
 
-The author reads, edits and exports decks by hand in VS Code or Positron. The editor uses the
-`.vscode/` of the folder that is **open**, usually the project root, not the one next to the deck.
-A clean CLI build therefore proves nothing about the author's export (2026-12-25: a deck passed
-every CLI check, and its editor export lost a slide's layout and the width of the hypothesis boxes).
+The author reads, edits and exports decks by hand in VS Code or Positron. The editor uses the `.vscode/` of
+the folder that is **open**, usually the project root, not the one next to the deck, and loads themes only
+from inside that folder. So a clean CLI build alone proves nothing about the author's export (2026-12-25: a
+deck passed every CLI check, and its editor export lost a slide's layout and the width of its boxes).
 
 - `markdown.marp.html` is the string `"all"`; `true` is invalid and strips inline styles.
-- Every `.vscode/beamer.css` between the deck and the project root is the current theme. Bring an
-  old copy up to date, after checking the decks that rely on it.
-- Lay out blocks with classes in a `<style scoped>` on the slide. Keep `style="…"` for small touches
+- Lay out blocks with classes: `cols` from the theme for columns, others in a `<style scoped>` on the slide. Keep `style="…"` for small touches
   (a color, a size) whose loss would not break the slide.
-- Give the deck's own folder a `.vscode/` too (`scripts/sync_theme.py --setup <folder>`): the extension
-  loads themes only from inside the open folder, so a deck folder opened alone, or copied to another
-  computer, otherwise loses the theme on every slide.
+- **One theme is edited: `assets/beamer.css`.** Every project holds a copy, refreshed without anyone
+  remembering it: by `build_deck.py` for the deck being built, and by the post-commit hook of `~/.agents`
+  for all projects. Never edit a copy; a deck's own look goes in its frontmatter. Copies with rules of their
+  own ("customized", older decks) are left alone.
 
 | Script | Use |
 |---|---|
-| `scripts/check_deck.py` | Before handing over: empty slides, content cut off at the footer, undefined classes, settings and theme copies above the deck (`--fix-settings` corrects the html value) |
-| `scripts/editor_export.js deck.md out.pdf --open <folder>` | The author's export itself: runs the installed extension's own command with the real settings. `--open none` is a deck opened as a single file. Use it when an export looks wrong, or after an extension update |
-| `scripts/sync_theme.py` | After any change of `assets/beamer.css`: lists all copies, `--apply` updates those without rules of their own |
-
-Build with `--html` in the terminal, otherwise marp drops inline styles there as well.
+| `build_deck.py` | The normal way to build (above) |
+| `check_deck.py` | The checks alone; `--source-only` without a browser, `--fix-settings` corrects the html value |
+| `editor_export.js deck.md out.pdf --open <folder>` | The author's export itself: runs the installed extension's own command with the real settings (`--open none`: a deck opened as a single file). Use when an export looks wrong |
+| `sync_theme.py` | Lists all theme copies and their state; `--setup <folder>` prepares a deck folder |
+| `test_pipeline.py` | All of the above on small decks, 20 s. Run after changing the theme or a script, and after an update of marp or the extension |
 
 ---
 

@@ -22,6 +22,11 @@ marp-beamer/
 ├── SKILL.md                      # 入口：路由表 + 关键规则
 ├── GUIDE_ZH.md                   # 中文使用指南（本文件）
 ├── scripts/
+│   ├── build_deck.py             # 由 .md 生成 PDF 和 HTML 并检查
+│   ├── check_deck.py             # 只做检查
+│   ├── editor_export.js          # 用编辑器里装的扩展导出
+│   ├── sync_theme.py             # 主题副本：查看、更新、配置新文件夹
+│   ├── test_pipeline.py          # 脚本测试
 │   └── preview_slide.sh          # 用无头 Chrome 截取单页
 ├── references/
 │   ├── marpit-syntax.md          # Marp 语法、指令、图片语法
@@ -47,7 +52,7 @@ git clone https://github.com/chendakeng/claude-code-skill-marp-beamer ~/.claude/
 
 ## 快速开始
 
-1. 将 `assets/beamer.css` 复制到项目的 `.vscode/beamer.css`
+1. 运行 `python scripts/sync_theme.py --setup <课件文件夹>`；手动做法是将 `assets/beamer.css` 复制到项目的 `.vscode/beamer.css`
 2. 创建 `.vscode/settings.json`：
    ```json
    { "markdown.marp.themes": [".vscode/beamer.css"], "markdown.marp.html": "all" }
@@ -109,7 +114,7 @@ style: |
 以上为 CUHK 紫金配色。其他预设（SCNU 蓝、青、酒红、灰蓝）及"从一个校色推导整套
 配色"的方法见 `references/beamer-css.md`。
 
-**九个变量之外不要再写 `section.*` 规则。** 主题已内置九个单页样式类
+**九个变量之外不要再写 `section.*` 规则。** 主题已内置十个单页样式类
 （`small-text`、`large-text`、`large-table`、`tight`、`vcenter`、`center-table`、`small-table`、
 `wide-table`、`wide-defblock`、`wide-quote`），用 `<!-- _class: 名称 -->` 直接调用即可。
 若某条规则两个 deck 都需要，应写进 `beamer.css`，而不是各自复制到 frontmatter。

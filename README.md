@@ -22,6 +22,11 @@ marp-beamer/
 ├── SKILL.md                      # Entry point: routing table + critical rules
 ├── GUIDE_ZH.md                   # Chinese user guide
 ├── scripts/
+│   ├── build_deck.py             # PDF and HTML from the .md, checked
+│   ├── check_deck.py             # The checks alone
+│   ├── editor_export.js          # Export through the installed editor extension
+│   ├── sync_theme.py             # Theme copies: state, update, set up a folder
+│   ├── test_pipeline.py          # Tests of the scripts
 │   └── preview_slide.sh          # One slide as a headless-Chrome screenshot
 ├── references/
 │   ├── marpit-syntax.md          # Marp markdown syntax, directives, image syntax
@@ -57,8 +62,8 @@ ln -sfn ~/.claude/skills/claude-code-skill-marp-beamer ~/.dsh/skills/marp-beamer
 
 ## Quick start
 
-1. Copy `assets/beamer.css` → `.vscode/beamer.css` in your project
-2. Create `.vscode/settings.json`:
+1. Run `python scripts/sync_theme.py --setup <deck folder>`. By hand: copy `assets/beamer.css` → `.vscode/beamer.css` in your project
+2. and create `.vscode/settings.json`:
    ```json
    {
      "markdown.marp.themes": [".vscode/beamer.css"],
@@ -304,7 +309,7 @@ The skill's main contribution is the precise three-part table fix — without it
 
 | Area | neobeam | beamer.css |
 |---|---|---|
-| Colour system | ~30 computed HSL tokens | ~14 static hex tokens — easier to customise |
+| Colour system | ~30 computed HSL tokens | A few static hex tokens — easier to customise |
 | Footer | Overlapping pill/tab segments with negative margins | Flat three-section flex layout |
 | Slide alignment | Vertically centred content | Top-aligned — better for dense academic slides |
 | Definition block colours | Cycles 3 highlight colours | Always primary blue |

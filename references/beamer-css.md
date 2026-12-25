@@ -420,8 +420,8 @@ blue palette made the collision worse than in the default purple-blue.
 
 **Two rules when recolouring:**
 
-1. `--code-bg` must be clearly darker than `--bg-stripe2` — target at least a 10%
-   lightness gap, and check the chip on an *even* table row, not on the slide
+1. `--code-bg` must be clearly darker than `--bg-stripe2` — the default gap is about
+   5 points of lightness, helped by the border; go wider where you can, and check the chip on an *even* table row, not on the slide
    background where it always looks fine.
 2. Keep the border. It is what carries the chip edge when the fill and the row
    happen to be close, and it costs nothing when they are not.
@@ -443,7 +443,7 @@ pre code { border: none; background: none; padding: 0; }
 ## Per-slide utility classes live in the theme
 
 `section.small-text`, `.tight`, `.vcenter`, `.center-table`, `.small-table`,
-`.wide-table`, `.large-text`, `.wide-defblock`, `.wide-quote` and `.fig-title` are
+`.large-table`, `.wide-table`, `.large-text`, `.wide-defblock`, `.wide-quote` and `.fig-title` are
 defined in `beamer.css` itself. A deck applies them with `<!-- _class: name -->`
 and does **not** re-declare them in its frontmatter.
 
