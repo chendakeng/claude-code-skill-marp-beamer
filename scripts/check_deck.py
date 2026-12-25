@@ -16,15 +16,20 @@ It also checks what the author's own export will use. VS Code and Positron read 
    "all" (other values strip inline styles) and the listed themes must exist and define
    the classes the deck uses, unless the deck's own style block defines them.
 
+4. Overflow: text or figures that run past the slide edge or under the footer. Marp cuts
+   them off without a word. Measured in Chrome, not judged from pixels.
+
 Usage (run with the ds env, which has Pillow and NumPy):
     python check_deck.py deck.md --theme-set path/to/beamer.css
-    python check_deck.py deck.md --source-only
+    python check_deck.py deck.md --source-only          # no browser: checks 1 and 3
     python check_deck.py deck.md --source-only --fix-settings
 
 Exit code 1 if anything is flagged, so it can gate a build.
 """
 
 import argparse
+import json
+import os
 import re
 import subprocess
 import sys
@@ -55,6 +60,7 @@ def editor_check(deck, text, fix):
     used = set()
     for m in re.finditer(r"<!--\s*_?class:\s*(.*?)\s*-->", text):
         used |= set(re.findall(r"[\w-]+", m[1]))
+    divs = {c for m in re.finditer(r'<[a-z]+ [^>]*class="([^"]+)"', text) for c in m[1].split()}
     front = text.split("\n---\n", 1)[0] if text.startswith("---") else ""
     own = front + "".join(re.findall(r"<style.*?</style>", text, flags=re.S))
     defined = lambda css: set(re.findall(r"section\.([\w-]+)", CSS_COMMENT.sub("", css)))
@@ -79,7 +85,9 @@ def editor_check(deck, text, fix):
                 if not css.is_file():
                     problems.append(f"{settings}: theme {rel} does not exist")
                     continue
-                missing = sorted(used - defined(css.read_text(encoding="utf-8")) - defined(own))
+                theme = CSS_COMMENT.sub("", css.read_text(encoding="utf-8"))
+                missing = sorted(used - defined(theme) - defined(own))
+                missing += sorted(c for c in divs if not re.search(rf"\.{re.escape(c)}(?![\w-])", theme + own))
                 if missing:
                     problems.append(f"{css}: lacks classes the deck uses: {', '.join(missing)} (old copy of the theme?)")
         if (folder / ".git").exists():
@@ -95,7 +103,7 @@ def render_check(deck, theme, threshold):
 
     with tempfile.TemporaryDirectory() as tmp:
         cmd = ["marp", "--no-stdin", str(deck), "--allow-local-files", "--images", "png",
-               "-o", str(Path(tmp) / "p.png")]
+               "--html", "-o", str(Path(tmp) / "p.png")]
         if theme:
             cmd[3:3] = ["--theme-set", str(theme)]
         subprocess.run(cmd, check=True, capture_output=True, cwd=deck.parent)
@@ -110,12 +118,72 @@ def render_check(deck, theme, threshold):
         return flagged
 
 
+CHROME = ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+          "/Applications/Chromium.app/Contents/MacOS/Chromium",
+          "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"]
+MEASURE = """<script>addEventListener("load", async () => {
+  await document.fonts.ready;
+  const r = [];
+  document.querySelectorAll("section[id], section[data-marpit-pagination]").forEach((s, i) => {
+    if (s.dataset.marpitAdvancedBackground && s.dataset.marpitAdvancedBackground !== "content") return;
+    const b = s.getBoundingClientRect(), k = b.height / s.offsetHeight || 1;
+    const f = s.querySelector(":scope > footer"), foot = f ? f.getBoundingClientRect().top : b.bottom;
+    let down = 0, right = 0, what = "";
+    s.querySelectorAll("*").forEach(e => {
+      // Each slide is itself inside an <svg>; only drawings within the slide are skipped
+      const box = e.closest("header, footer, svg, mjx-container");
+      if (box && s.contains(box) && box !== e) return;
+      if (e.matches("header, footer")) return;
+      const c = getComputedStyle(e);
+      if (c.position === "absolute" || c.position === "fixed" || c.display === "none") return;
+      const q = e.getBoundingClientRect();
+      if (!q.height || !q.width) return;
+      if ((q.bottom - foot) / k > down) { down = (q.bottom - foot) / k; what = e.textContent.trim().slice(-40) || e.tagName; }
+      right = Math.max(right, (q.right - b.right) / k);
+    });
+    r.push([i + 1, Math.round(down), Math.round(right), what]);
+  });
+  const p = document.createElement("pre"); p.id = "overflow-report";
+  p.textContent = encodeURIComponent(JSON.stringify(r)); document.body.append(p);
+});</script>"""
+
+
+def overflow_check(deck, theme, tolerance):
+    """Slides whose content runs past the footer or the right edge, by more than `tolerance` px."""
+    chrome = os.environ.get("CHROME_PATH") or next((c for c in CHROME if Path(c).exists()), None)
+    if not chrome:
+        return None
+    # The page sits beside the deck so that relative image paths resolve
+    with tempfile.NamedTemporaryFile("w", suffix=".html", prefix=".check_", dir=deck.parent, delete=False) as t:
+        page = Path(t.name)
+    try:
+        cmd = ["marp", "--no-stdin", str(deck), "--html", "--allow-local-files", "--template", "bare", "-o", str(page)]
+        if theme:
+            cmd[3:3] = ["--theme-set", str(theme)]  # after the deck: the option takes every path that follows
+        subprocess.run(cmd, check=True, capture_output=True, cwd=deck.parent)
+        html = page.read_text(encoding="utf-8")
+        page.write_text(html.replace("</body>", MEASURE + "</body>"), encoding="utf-8")
+        with tempfile.TemporaryDirectory() as profile:
+            dom = subprocess.run([chrome, "--headless=new", "--disable-gpu", f"--user-data-dir={profile}",
+                                  "--allow-file-access-from-files", "--virtual-time-budget=15000",
+                                  "--window-size=1280,720", "--dump-dom", page.as_uri()],
+                                 capture_output=True, text=True, timeout=120).stdout
+    finally:
+        page.unlink(missing_ok=True)
+    m = re.search(r'id="overflow-report">([^<]*)<', dom)
+    if not m:
+        return None
+    from urllib.parse import unquote
+    return [r for r in json.loads(unquote(m[1])) if r[1] > tolerance or r[2] > tolerance]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("deck", type=Path)
     ap.add_argument("--theme-set", type=Path)
     ap.add_argument("--source-only", action="store_true")
     ap.add_argument("--fix-settings", action="store_true", help='set markdown.marp.html to "all" where it is not')
+    ap.add_argument("--tolerance", type=int, default=2, help="overflow in px that is still accepted")
     ap.add_argument("--threshold", type=float, default=0.004)
     args = ap.parse_args()
     deck = args.deck.resolve()
@@ -135,8 +203,16 @@ def main():
             print(f"render: page {page} body is nearly blank (ink {ink})")
             bad = True
 
+        cut = overflow_check(deck, args.theme_set and args.theme_set.resolve(), args.tolerance)
+        if cut is None:
+            print("overflow: NOT CHECKED (Chrome not found, or the page did not load)")
+            bad = True
+        for page, down, right, what in cut or []:
+            print(f"overflow: page {page} runs {down} px past the footer, {right} px past the right edge: ...{what!r}")
+            bad = True
+
     if not bad:
-        print("OK: no empty slides; editor settings and themes fit the deck")
+        print("OK (source and editor settings only)" if args.source_only else "OK: no empty or overflowing slides; editor settings and themes fit the deck")
     sys.exit(1 if bad else 0)
 
 

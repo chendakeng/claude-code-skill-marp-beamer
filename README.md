@@ -160,6 +160,7 @@ utility class with `<!-- _class: name -->`. The theme ships these:
 |:------|:-------|
 | `small-text` | 19px body text |
 | `large-text` | 26px body text |
+| `large-table` | Table at full text size |
 | `tight` | Tighter line height (1.3), lists stay at 1.5 |
 | `vcenter` | Vertically centres the slide's content |
 | `center-table` | Centres the table horizontally |

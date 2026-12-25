@@ -82,7 +82,7 @@ directives support the `_` spot prefix (`_class`, `_header`, `_footer`,
 `_backgroundColor`, etc.). `style` is frontmatter-only and applies globally.
 
 To style one slide only, apply a class with `<!-- _class: name -->`. The theme
-ships nine: `small-text`, `large-text`, `tight`, `vcenter`, `center-table`,
+ships ten: `small-text`, `large-text`, `large-table`, `tight`, `vcenter`, `center-table`,
 `small-table`, `wide-table`, `wide-defblock`, `wide-quote`.
 
 For anything they do not cover, define a class in the deck's frontmatter — scoped
@@ -283,7 +283,7 @@ the `@theme` name in the CSS comment header.
 ## Rendering from the CLI
 
 ```bash
-marp --no-stdin deck.md --allow-local-files \
+marp --no-stdin deck.md --html --allow-local-files \
   --theme-set /abs/path/to/.vscode/beamer.css \
   --pdf -o deck.pdf
 ```
@@ -332,7 +332,7 @@ The older figures in this section (PDF about 50 s, PNG over 2 minutes) were take
 
 ```bash
 # Edit-and-check loop: render every slide, then look only at the pages you changed
-marp --no-stdin deck.md --allow-local-files \
+marp --no-stdin deck.md --html --allow-local-files \
   --theme-set /abs/path/to/.vscode/beamer.css \
   --images png -o /scratch/p.png        # writes /scratch/p.001.png, p.002.png, …
 ```

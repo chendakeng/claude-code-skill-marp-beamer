@@ -414,10 +414,28 @@ section.tight ol    { line-height: 1.5; }
 section.vcenter     { justify-content: center; }
 section.center-table table  { margin: 0.5em auto; }
 section.small-table table   { font-size: 0.72em; }
+section.large-table table   { font-size: 1em; }      /* a short table that carries the slide */
 section.wide-table table    { max-width: 100%; width: 100%; }
 section.large-text  { font-size: 26px; }
 section.wide-defblock blockquote:has(> h4) { max-width: 100%; }
 section.wide-quote blockquote { max-width: 100%; }
+
+/* Side note: small muted text pushed to the bottom of the slide, above the footer, for asides.
+   Leave blank lines inside the div so that markdown and math render:
+     <div class="sidenote">
+
+     Note: ...
+
+     </div>                                                                                   */
+.sidenote {
+  margin-top: auto;
+  padding-top: 0.3em;
+  border-top: 1px solid var(--table-border);
+  font-size: 0.72em;
+  line-height: 1.45;
+  color: var(--caption-fg);
+}
+.sidenote p { margin: 0; }
 
 /* Bold centred label above a figure */
 .fig-title {

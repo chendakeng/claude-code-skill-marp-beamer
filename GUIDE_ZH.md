@@ -110,14 +110,14 @@ style: |
 配色"的方法见 `references/beamer-css.md`。
 
 **九个变量之外不要再写 `section.*` 规则。** 主题已内置九个单页样式类
-（`small-text`、`large-text`、`tight`、`vcenter`、`center-table`、`small-table`、
+（`small-text`、`large-text`、`large-table`、`tight`、`vcenter`、`center-table`、`small-table`、
 `wide-table`、`wide-defblock`、`wide-quote`），用 `<!-- _class: 名称 -->` 直接调用即可。
 若某条规则两个 deck 都需要，应写进 `beamer.css`，而不是各自复制到 frontmatter。
 
 ## 命令行渲染
 
 ```bash
-marp --no-stdin deck.md --allow-local-files \
+marp --no-stdin deck.md --html --allow-local-files \
   --theme-set /绝对路径/.vscode/beamer.css \
   --pdf -o deck.pdf
 ```

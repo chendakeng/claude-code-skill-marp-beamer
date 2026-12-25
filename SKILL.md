@@ -40,11 +40,11 @@ Level 1 — Deck-wide (all slides)
 
 Level 2 — Per-slide (one slide only)
   → Apply a class with <!-- _class: classname --> on that slide
-  → Nine ship in the theme: small-text, large-text, tight, vcenter,
+  → Ten ship in the theme: small-text, large-text, large-table, tight, vcenter,
     center-table, small-table, wide-table, wide-defblock, wide-quote
   → Multiple classes are space-separated
   → Define section.classname { ... } in frontmatter style: ONLY for what
-    those nine do not cover, or to change one of their values
+    those ten do not cover, or to change one of their values
 
 Level 3 — Inline (specific element, word, or line)
   → Use <span style="..."> for words/phrases
@@ -222,8 +222,17 @@ every CLI check, and its editor export lost a slide's layout and the width of th
   old copy up to date, after checking the decks that rely on it.
 - Lay out blocks with classes in a `<style scoped>` on the slide. Keep `style="…"` for small touches
   (a color, a size) whose loss would not break the slide.
-- `scripts/check_deck.py` checks the settings and theme copies above the deck. Run it before
-  handing over; `--fix-settings` corrects the html value.
+- Give the deck's own folder a `.vscode/` too (`scripts/sync_theme.py --setup <folder>`): the extension
+  loads themes only from inside the open folder, so a deck folder opened alone, or copied to another
+  computer, otherwise loses the theme on every slide.
+
+| Script | Use |
+|---|---|
+| `scripts/check_deck.py` | Before handing over: empty slides, content cut off at the footer, undefined classes, settings and theme copies above the deck (`--fix-settings` corrects the html value) |
+| `scripts/editor_export.js deck.md out.pdf --open <folder>` | The author's export itself: runs the installed extension's own command with the real settings. `--open none` is a deck opened as a single file. Use it when an export looks wrong, or after an extension update |
+| `scripts/sync_theme.py` | After any change of `assets/beamer.css`: lists all copies, `--apply` updates those without rules of their own |
+
+Build with `--html` in the terminal, otherwise marp drops inline styles there as well.
 
 ---
 
