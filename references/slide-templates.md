@@ -568,110 +568,77 @@ Each `**…**` segment becomes one footer section (left / centre / right).
 
 ---
 
-## Appendix navigation — clickable TOC with back buttons
+## Layout blocks
 
-For presentations with appendix slides (Q&A backup material), use Marp's native
-numeric slide IDs (`#N`) for all inter-slide links. This is the only reliable
-mechanism — custom `_id` directives are silently ignored by Marp.
+Five blocks ship in the theme. `assets/example_deck.md` shows each one with placeholder text: copy the
+block from there. They use palette tokens only, so they follow any deck's colours, in English or Chinese.
 
-### How it works
+| The content is... | Block | Markup |
+|---|---|---|
+| Parallel points that each have a name: definitions, hypotheses, steps | Label box | `<div class="labelbox"><div>Label</div><div>Text</div></div>`, one per row |
+| Two to four groups to compare: literatures, mechanisms, cases | Cards | `<div class="cardrow">`, one `<div>` per card with a `####` heading |
+| The same, in a real sequence or causal order | Cards with arrows | `<div class="cardrow arrows">` |
+| The one sentence the slide exists for | Banner | `<div class="banner">` |
+| A short table shown to an audience | Clean table | `<!-- _class: clean-table -->`, then a markdown table |
 
-- Marp assigns every slide a numeric anchor `#1`, `#2`, … in the exported HTML.
-- Links like `[text](#N)` in the HTML export are clickable and jump correctly.
-- Count slide numbers manually (every `---` separator starts a new slide).
-- Title/thank-you slides with `<!-- _paginate: skip -->` still consume a number
-  in the HTML — skip does not affect anchor numbering, only the visible counter.
+- `class="accent"` on one card marks the one that matters most.
+- Markdown inside a `<div>` needs blank lines around it; one-line boxes use `<strong>` and `<a>` instead.
+- Choose the block from the shape of the content. When a plain list or a figure says it better, use that.
+- To adjust a block on one slide, override it in a `<style scoped>` (`.labelbox > div:first-child { flex-basis: 12em; }`).
+- A layout designed around one slide's content (an annotated document, a many-step diagram) stays in that
+  slide's `<style scoped>`. Move it to the theme once a second deck needs it, with a general name and tokens
+  instead of hex colours.
 
-### Step 1 — TOC slide (insert after your closing/thank-you slide)
+---
+
+## Appendix navigation: contents page, labels, back links
+
+Group the slides by the question a listener would ask, not by the order the work was done, and use one label
+(A1, A2, ...) in the title, on the contents page and in the links. More on content: the `presentation` skill
+(`references/appendix.md`), a separate skill that may not be installed.
+Working example: the last four slides of `assets/example_deck.md`.
 
 ```markdown
----
 <!-- _paginate: skip -->
-<!-- _header: 'Appendix: Contents' -->
+<!-- header: 'Appendix: Contents' -->
 
 ## Appendix: Contents
 
-**Measurement:** [IV — Treatment Variable](#15) · [DV — Outcome Variable](#19)
+<div class="toc">
+<div>
 
-**Results:** [CGSS2006](#22) · [CGSS2010](#24) · [Pooled Analysis](#26)
+#### Group name
 
-**Robustness:** [PSM (I)](#33) · [Reverse Causality (II)](#35) · [City Tracing (III)](#36) · [Spatial Lag (IV)](#38)
+- [**A1** Short title](#8)
+- [**A2** Short title](#9)
 
-**Teaching:** [UG Course](#44) · [PG Course](#45) · [AI Policy](#47)
+</div>
+</div>
+
+---
+
+<!-- _paginate: skip -->
+<!-- header: 'Appendix: Group name' -->
+
+## A1. Title of the Slide
+
+...
+
+<a class="back-to-toc" href="#7">↩</a>
 ```
 
-Group entries by category using `**Category:**` bold labels. Use `·` as separator.
-
-### Step 2 — Back button on the last slide of each section
-
-Place this HTML on the **last** slide of each appendix section (not the first):
-
-```html
-<a href="#14" style="position:absolute; bottom:1.8rem; left:1.5rem; font-size:0.85em; color:var(--primary); text-decoration:none; background:rgba(244,223,176,0.9); padding:0.15em 0.45em; border-radius:0.25em;">↩</a>
-```
-
-Replace `#14` with the actual slide number of your TOC slide. The button sits in
-the bottom-left corner using `position:absolute`, safely outside the content flow.
-
-Use `↩` (U+21A9) as the icon — clean, universally supported, no emoji needed.
-
-### Step 3 — Appendix slides use `_paginate: skip`
-
-All appendix slides should suppress page numbers:
-
-```markdown
----
-<!-- _paginate: skip -->
-<!-- header: 'Appendix: Section Name' -->
-
-## Slide Title
-```
-
-### Worked example — two-section appendix
-
-```markdown
-<!-- TOC slide — say it's slide 14 -->
----
-<!-- _paginate: skip -->
-<!-- _header: 'Appendix: Contents' -->
-
-## Appendix: Contents
-
-**Section A:** [Measurement](#15) · [Results](#17)
-**Section B:** [Robustness Check](#19)
-
-<!-- Last slide of Section A — slide 16 -->
----
-<!-- _paginate: skip -->
-<!-- header: 'Appendix: Section A' -->
-
-## Results Figure
-
-![center w:700](figures/result.png)
-
-<a href="#14" style="position:absolute; bottom:1.8rem; left:1.5rem; font-size:0.85em; color:var(--primary); text-decoration:none; background:rgba(244,223,176,0.9); padding:0.15em 0.45em; border-radius:0.25em;">↩</a>
-
-<!-- Last slide of Section B — slide 20 -->
----
-<!-- _paginate: skip -->
-<!-- header: 'Appendix: Section B' -->
-
-## Robustness Table
-
-![center w:700](figures/robustness.png)
-
-<a href="#14" style="position:absolute; bottom:1.8rem; left:1.5rem; font-size:0.85em; color:var(--primary); text-decoration:none; background:rgba(244,223,176,0.9); padding:0.15em 0.45em; border-radius:0.25em;">↩</a>
-```
-
-### Key rules
-
-| Rule | Reason |
-|:-----|:-------|
-| Use `#N` numeric anchors only | `<!-- _id: name -->` is not a valid Marp directive and is silently ignored |
-| Put back button on the **last** slide of each section | First-slide placement is confusing — you haven't seen the content yet |
-| Keep TOC slide number stable | Adding/removing slides before the appendix shifts all numbers — recount after any structural change |
-| `_paginate: skip` does not shift numbering | The slide still gets an HTML anchor; it just hides the visible page counter |
-| Export as HTML for navigation | PDF does not support inter-slide hyperlinks; HTML export (`.html`) does |
+- **`#N` is the absolute slide number** (title and unpaginated slides count). Marp has no named anchors
+  (`_id` is ignored), so a slide added or removed shifts every later target.
+- **`check_deck.py` finds the shifted links** when titles start with the label (`A1.`, `A2：`) and link texts
+  contain it (`Full table (A1)`). It also reports a label used twice, an appendix slide missing from the
+  contents page, and a ↩ that misses that page. A slide continued on a second page keeps its label with
+  "(continued)" or （续） in the title. Links without a label are only checked for an existing target.
+- **↩ on every appendix slide**: a question can open any of them.
+- `_paginate: skip` keeps the appendix out of the visible page count. The PDF viewer still counts these
+  pages, so when A1 follows the contents page on slide N, slide Ak is PDF page N + k; the contents page can say so.
+- The links work in the HTML and in the PDF.
+- `.toc` fills three columns (two for two groups). About 20 entries fit at normal size;
+  `<!-- _class: small-text tight -->` held 28 entries in seven groups.
 
 ### Presenter mode in HTML export
 

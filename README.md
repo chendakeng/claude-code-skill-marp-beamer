@@ -33,7 +33,8 @@ marp-beamer/
 │   ├── beamer-css.md             # CSS architecture, bug fixes, colour customisation
 │   └── slide-templates.md        # Full deck template + individual slide patterns
 └── assets/
-    └── beamer.css                # Ready-to-copy CSS file
+    ├── beamer.css                # Ready-to-copy CSS file
+    └── example_deck.md           # Each layout block and an appendix, with placeholder text
 ```
 
 ## Installation
@@ -166,6 +167,7 @@ utility class with `<!-- _class: name -->`. The theme ships these:
 | `small-text` | 19px body text |
 | `large-text` | 26px body text |
 | `large-table` | Table at full text size |
+| `clean-table` | Short table for an audience: white rows, more air, centred |
 | `tight` | Tighter line height (1.3), lists stay at 1.5 |
 | `vcenter` | Vertically centres the slide's content |
 | `center-table` | Centres the table horizontally |
@@ -185,6 +187,9 @@ different value, override that one rule in its `style:` block:
 style: |
   section.small-text { font-size: 18px; }   /* theme default is 19px */
 ```
+
+The theme also has layout blocks: label boxes (`labelbox`), cards (`cardrow`, `cardrow arrows`), a `banner`,
+and an appendix contents page (`toc`, `back-to-toc`). `assets/example_deck.md` shows each of them.
 
 A brand-new `section.*` rule in a deck's frontmatter is a signal it belongs in
 `assets/beamer.css` instead — otherwise two decks needing it will drift apart.

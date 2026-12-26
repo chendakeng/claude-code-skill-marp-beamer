@@ -22,7 +22,8 @@ Read only the reference file(s) relevant to the current task. Do not load all fi
 | Recolouring a deck for an institution | `references/beamer-css.md` (§ Customising the colour scheme) |
 | Rendering to PDF/PNG from the terminal | `references/marpit-syntax.md` (§ Rendering from the CLI) |
 | Checking slides after an edit | `marp --no-stdin … --images png` into a scratch folder, then view the changed pages (see § Rendering from the CLI); `scripts/check_deck.py` for empty slides |
-| Appendix TOC with clickable links + back buttons | `references/slide-templates.md` (§ Appendix navigation) |
+| Label boxes, cards, banner, clean table: a block for the slide's content | `references/slide-templates.md` (§ Layout blocks); copy from `assets/example_deck.md` |
+| Appendix: contents page, A1, A2 labels, links, back button | `references/slide-templates.md` (§ Appendix navigation) |
 | Speaker notes + presenter mode | `references/marpit-syntax.md` (§ Speaker notes) |
 
 ---
@@ -40,11 +41,11 @@ Level 1 — Deck-wide (all slides)
 
 Level 2 — Per-slide (one slide only)
   → Apply a class with <!-- _class: classname --> on that slide
-  → Ten ship in the theme: small-text, large-text, large-table, tight, vcenter,
+  → Eleven ship in the theme: small-text, large-text, large-table, clean-table, tight, vcenter,
     center-table, small-table, wide-table, wide-defblock, wide-quote
   → Multiple classes are space-separated
   → Define section.classname { ... } in frontmatter style: ONLY for what
-    those ten do not cover, or to change one of their values
+    those eleven do not cover, or to change one of their values
 
 Level 3 — Inline (specific element, word, or line)
   → Use <span style="..."> for words/phrases
@@ -191,7 +192,7 @@ $PY $M/build_deck.py deck.md     # after every round of edits, and before handin
 ```
 
 It refreshes outdated theme copies, stops when a figure is missing, builds both files, confirms that every
-speaker note is in the HTML, and reports empty slides, cut-off content, undefined classes and editor
+speaker note is in the HTML, and reports empty slides, cut-off content, links to the wrong slide, undefined classes and editor
 settings that would break the author's own export. Exit 0: delivered. 1: delivered, read the findings.
 2: nothing written, the old files are untouched. Then look at the changed pages as pictures
 (`marp --no-stdin deck.md --html --allow-local-files --theme-set <css> --images png -o <scratch>/p.png`):
@@ -222,7 +223,7 @@ from inside that folder. So a clean CLI build alone proves nothing about the aut
 deck passed every CLI check, and its editor export lost a slide's layout and the width of its boxes).
 
 - `markdown.marp.html` is the string `"all"`; `true` is invalid and strips inline styles.
-- Lay out blocks with classes: `cols` from the theme for columns, others in a `<style scoped>` on the slide. Keep `style="…"` for small touches
+- Lay out blocks with classes: `cols`, `labelbox`, `cardrow`, `banner`, `toc` from the theme, others in a `<style scoped>` on the slide. Keep `style="…"` for small touches
   (a color, a size) whose loss would not break the slide.
 - **One theme is edited: `assets/beamer.css`.** Every project holds a copy, refreshed without anyone
   remembering it: by `build_deck.py` for the deck being built, and by the post-commit hook of `~/.agents`
@@ -245,7 +246,7 @@ The recurring judgment call in this skill. Answer it before writing CSS anywhere
 
 | The change is… | Put it in |
 |----------------|-----------|
-| Structural, or any `section.*` utility class | `assets/beamer.css`, then sync every project copy |
+| Structural, any `section.*` utility class, or a block that a second slide deck needs (general name, palette tokens) | `assets/beamer.css`, then sync every project copy |
 | This deck's colours, body font (`--font-en` / `--font-zh`), or a token value this deck alone needs | The deck's frontmatter `style:` block |
 | One word or phrase on one slide | Inline `<span style="…">` |
 

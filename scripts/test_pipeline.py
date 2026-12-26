@@ -124,6 +124,28 @@ class Check(Case):
     def test_columns(self):
         self.clean('## One\n\n<div class="cols">\n<div>\n\n- a\n\n</div>\n<div>\n\n- b\n\n</div>\n</div>\n')
 
+    def test_example_deck(self):
+        self.clean((sync_theme.SKILL / "assets/example_deck.md").read_text(encoding="utf-8"), front="")
+
+    def test_links_after_a_slide_was_added(self):
+        example = (sync_theme.SKILL / "assets/example_deck.md").read_text(encoding="utf-8")
+        shifted = example.replace("\n---\n\n<!-- header: 'Cards' -->", "\n---\n\n## New\n\ntext\n\n---\n\n<!-- header: 'Cards' -->")
+        self.assertNotEqual(example, shifted)
+        code, out = self.check(shifted, front="")
+        self.assertEqual(code, 1, out)
+        self.assertIn("'Full table (A1)' opens slide 8, but A1 is page 9", out)
+        self.assertIn("the contents page is 8", out)
+
+    def test_link_to_no_slide_label_twice_and_not_listed(self):
+        toc = '<div class="toc">\n<div>\n\n#### G\n\n- [**A1** One](#2)\n\n</div>\n</div>\n\n---\n\n'
+        self.flagged("## One\n\n[x](#9)\n", "slide 9, which does not exist")
+        self.flagged(toc + "## A1. One\n\ntext\n\n---\n\n## A1. Two\n\ntext\n", "A1 is the title of pages 2 and 3")
+        self.flagged(toc + "## A1. One\n\ntext\n\n---\n\n## A2. Two\n\ntext\n", "A2 (page 3) is not on the contents page")
+        self.clean(toc + "## A1. One\n\ntext\n\n---\n\n## A1. One (continued)\n\ntext\n")
+
+    def test_labels_mean_nothing_without_labelled_titles(self):
+        self.clean("## One\n\n[print on A4](#2)\n\n---\n\n## Two\n\ntext\n")
+
     def test_no_temporary_files_left(self):
         self.check("## One\n\ntext\n")
         self.assertEqual([p.name for p in self.dir.iterdir() if p.name.startswith(".")], [])

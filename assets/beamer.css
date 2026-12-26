@@ -448,3 +448,143 @@ section.wide-quote blockquote { max-width: 100%; }
   margin-bottom: 0.2em;
   font-size: 0.9em;
 }
+
+/* ────────────────────────────────────────────────────────
+   Layout blocks. Working example of each: assets/example_deck.md
+   They use palette tokens only, so they follow the deck's colours. Leave blank
+   lines inside a <div> that holds markdown, otherwise it is not rendered.
+   ──────────────────────────────────────────────────────── */
+
+/* Label on the left, text on the right: definitions, hypotheses, steps, points of an argument.
+   <div class="labelbox"><div>Label</div><div>Text</div></div>, one per row */
+.labelbox {
+  display: flex;
+  flex-shrink: 0;            /* the slide is a flex column: never squeeze a box, let the check report it */
+  margin: 0.4em 0;
+  border: 1px solid var(--table-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--bg-stripe2);
+  line-height: 1.4;
+}
+.labelbox > div:first-child {
+  flex: 0 0 9em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.45em 0.6em;
+  background: var(--primary);
+  color: var(--white);
+  font-weight: 700;
+  text-align: center;
+}
+.labelbox > div:last-child {
+  flex: 1;
+  min-width: 0;
+  align-self: center;
+  padding: 0.45em 1em;
+}
+
+/* Cards of equal height side by side, each a <div> with a #### heading: groups, mechanisms, literatures.
+   class="cardrow arrows" when the order is a sequence; class="accent" on the one card that matters most */
+.cardrow {
+  display: flex;
+  flex-shrink: 0;
+  gap: 1.2em;
+  margin: 0.8em 0;
+  line-height: 1.5;
+}
+.cardrow > div {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  padding: 0 1em 0.7em;
+  border: 1px solid var(--table-border);
+  border-radius: var(--radius);
+  background: var(--bg-stripe2);
+  text-align: center;
+}
+.cardrow > div > h4 {
+  margin: -1px calc(-1em - 1px) 0.6em;
+  padding: 0.4em 0.5em;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--primary);
+  color: var(--white);
+  font-size: 1em;
+  line-height: 1.35;
+}
+.cardrow ul, .cardrow ol { text-align: left; line-height: 1.5; }
+.cardrow > .accent     { border-color: var(--primary-darker); }
+.cardrow > .accent > h4 { background: var(--primary-darker); }
+.cardrow.arrows { gap: 2.4em; }
+.cardrow.arrows > div:not(:last-child)::after {
+  content: "→";
+  position: absolute;
+  left: calc(100% + 1px);
+  top: 50%;
+  width: 1.714em;            /* the gap of 2.4em at this larger size */
+  transform: translateY(-50%);
+  color: var(--primary);
+  font-size: 1.4em;
+  font-weight: 700;
+}
+
+/* The one sentence the slide exists for: a question, a claim, a definition */
+.banner {
+  flex-shrink: 0;
+  margin: 0.5em 0;
+  padding: 0.5em 1em;
+  border-radius: var(--radius);
+  background: var(--primary-darker);
+  color: var(--white);
+  font-size: 1.12em;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+}
+.banner a { color: inherit; }
+
+/* <!-- _class: clean-table -->: a short table shown to an audience. White rows, more air, centred.
+   Bold the row or cell to look at; long tables stay with small-table */
+section.clean-table table { margin: 0.6em auto; font-size: 1em; line-height: 1.4; }
+section.clean-table table th,
+section.clean-table table td { padding: 0.5em 1em; }
+section.clean-table table tbody tr td { background: var(--white); }
+
+/* Contents page of an appendix (or of a long lecture): one <div> per group, each a #### heading and a
+   list of links. Groups fill three columns, or two when there are only two groups */
+.toc { columns: 3; column-gap: 1em; margin-top: 0.5em; font-size: 0.95em; }
+.toc:not(:has(> div:nth-child(3))) { columns: 2; }
+.toc > div {
+  break-inside: avoid;
+  margin-bottom: 0.7em;
+  padding-bottom: 0.3em;
+  border: 1px solid var(--table-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--bg-stripe2);
+}
+.toc h4 {
+  margin: 0 0 0.25em;
+  padding: 0.3em 0.7em;
+  background: var(--primary);
+  color: var(--white);
+  font-size: 1em;
+}
+.toc ul { list-style: none; margin: 0; padding: 0 0.7em; line-height: 1.4; }
+.toc li { margin: 0.12em 0; padding-left: 2.45em; text-indent: -2.45em; }   /* wrapped lines align after the label */
+.toc li strong { display: inline-block; min-width: 2.2em; text-indent: 0; }
+
+/* <a class="back-to-toc" href="#N">↩</a>: bottom left, outside the flow */
+.back-to-toc {
+  position: absolute;
+  bottom: 1.8rem;
+  left: 1.5rem;
+  padding: 0.15em 0.45em;
+  border-radius: 0.25em;
+  background: var(--bg-stripe2);
+  color: var(--primary);
+  font-size: 0.85em;
+  text-decoration: none;
+}

@@ -118,7 +118,7 @@ def main():
     lost = [n for n in notes if squeeze(n) not in shown]
     print(f"speaker notes in the HTML: {len(notes) - len(lost)} of {len(notes)}")
     findings = [f"notes: missing from the HTML: {n[:80]!r}" for n in lost] + check_deck.check(deck, theme)
-    print("\n".join(findings) if findings else "OK: source, figures, editor settings and every slide")
+    print("\n".join(findings) if findings else "OK: source, figures, editor settings, links and every slide")
     sys.exit(1 if findings else 0)
 
 

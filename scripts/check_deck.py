@@ -12,6 +12,10 @@ folder above the deck. In each of them:
 Render, measured in Chrome
   - content past the footer or the right edge, or cut off inside a table or box
   - slides with nothing on them, figures that did not load
+Links between slides (`#N` is an absolute slide number, so one added slide shifts every later target)
+  - links to a slide that does not exist
+  - in a deck whose appendix titles start with A1, A2, ...: a link that names a label but opens another
+    slide, a label used twice, an appendix slide missing from the `.toc` page, a ↩ that misses that page
 
 Usage (ds env):
     python check_deck.py deck.md [--theme-set beamer.css]   # theme: nearest .vscode/beamer.css
@@ -182,7 +186,10 @@ MEASURE = """<script>addEventListener("load", async () => {
     if ([...s.childNodes].some(n => n.nodeType === 3 && n.data.trim())) filled = true;
     if (getComputedStyle(s).backgroundImage !== "none") filled = true;
     const broken = [...s.querySelectorAll("img")].filter(i => i.complete && !i.naturalWidth).map(i => i.getAttribute("src"));
-    r.push({ page: r.length + 1, down: Math.round(down), right: Math.round(right), what, filled, broken });
+    const links = [...s.querySelectorAll('a[href^="#"]')].map(a => (
+      { text: a.textContent.trim(), to: a.getAttribute("href").slice(1), back: a.matches(".back-to-toc"), toc: !!a.closest(".toc") }));
+    const title = [...s.querySelectorAll("h1, h2, h3")].map(h => h.textContent.trim()).find(Boolean) || "";
+    r.push({ links, title, toc: !!s.querySelector(".toc"), page: r.length + 1, down: Math.round(down), right: Math.round(right), what, filled, broken });
   });
   const p = document.createElement("pre"); p.id = "deck-report";
   p.textContent = encodeURIComponent(JSON.stringify(r)); document.body.append(p);
@@ -222,6 +229,39 @@ def measure(deck, theme):
     return json.loads(unquote(m[1])) if m else "the page did not load in Chrome"
 
 
+def link_problems(slides):
+    """Links between slides that open the wrong one. Labels are read from titles such as "A3. ..."."""
+    out, labels = [], {}
+    for s in slides:
+        m = re.match(r"(A\d{1,3})(?=[.:：．、\s]|$)", s["title"])
+        if not m:
+            continue
+        if m[1] in labels and not re.search(r"\bcont|续", s["title"], re.I):
+            out.append(f"links: {m[1]} is the title of pages {labels[m[1]][0]} and {s['page']}")
+        labels.setdefault(m[1], []).append(s["page"])
+    contents = [s["page"] for s in slides if s["toc"]]
+    listed = set()
+    for s in slides:
+        for a in s["links"]:
+            if not a["to"].isdigit():
+                continue
+            to, where = int(a["to"]), f"links: page {s['page']}: {a['text'][:50]!r}"
+            if not 1 <= to <= len(slides):
+                out.append(f"{where} opens slide {to}, which does not exist")
+                continue
+            if a["toc"]:
+                listed.add(to)
+            if a["back"] and contents and to not in contents:
+                out.append(f"{where} opens slide {to}, the contents page is {contents[0]}")
+            named = re.findall(r"(?<!\w)A\d{1,3}(?!\w)", a["text"]) if labels else []
+            if named and not any(to in labels.get(n, []) for n in named):
+                at = ", ".join(f"{n} is {'page ' + str(labels[n][0]) if n in labels else 'not in the deck'}" for n in named)
+                out.append(f"{where} opens slide {to}, but {at}")
+    if contents:
+        out += [f"links: {n} (page {p[0]}) is not on the contents page" for n, p in labels.items() if not listed & set(p)]
+    return out
+
+
 def check(deck, theme=None, source_only=False, fix=False, tolerance=2):
     """All problems as a list of lines."""
     text = read(deck)
@@ -243,7 +283,7 @@ def check(deck, theme=None, source_only=False, fix=False, tolerance=2):
         if not s["filled"]:
             out.append(f"render: page {s['page']} has nothing on it")
         out += [f"figure: page {s['page']}: did not load: {b}" for b in s["broken"]]
-    return out
+    return out + link_problems(slides)
 
 
 def main():
@@ -257,7 +297,7 @@ def main():
     if not args.deck.is_file():
         sys.exit(f"no such deck: {args.deck}")
     problems = check(args.deck.resolve(), args.theme_set and args.theme_set.resolve(), args.source_only, args.fix_settings, args.tolerance)
-    print("\n".join(problems) if problems else "OK (source and editor settings)" if args.source_only else "OK: source, figures, editor settings and every slide")
+    print("\n".join(problems) if problems else "OK (source and editor settings)" if args.source_only else "OK: source, figures, editor settings, links and every slide")
     sys.exit(1 if problems else 0)
 
 

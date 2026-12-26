@@ -443,7 +443,8 @@ pre code { border: none; background: none; padding: 0; }
 ## Per-slide utility classes live in the theme
 
 `section.small-text`, `.tight`, `.vcenter`, `.center-table`, `.small-table`,
-`.large-table`, `.wide-table`, `.large-text`, `.wide-defblock`, `.wide-quote` and `.fig-title` are
+`.large-table`, `.clean-table`, `.wide-table`, `.large-text`, `.wide-defblock`, `.wide-quote`, `.fig-title` and the
+layout blocks (`.labelbox`, `.cardrow`, `.banner`, `.toc`, `.back-to-toc`; `slide-templates.md` § Layout blocks) are
 defined in `beamer.css` itself. A deck applies them with `<!-- _class: name -->`
 and does **not** re-declare them in its frontmatter.
 

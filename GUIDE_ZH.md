@@ -33,7 +33,8 @@ marp-beamer/
 │   ├── beamer-css.md             # CSS 架构、问题修复、颜色自定义
 │   └── slide-templates.md        # 完整幻灯片模板 + 单页模式
 └── assets/
-    └── beamer.css                # 可直接复制使用的 CSS 文件
+    ├── beamer.css                # 可直接复制使用的 CSS 文件
+    └── example_deck.md           # 各版式块与附录的示例（占位文字）
 ```
 
 ## 安装方法
@@ -114,9 +115,11 @@ style: |
 以上为 CUHK 紫金配色。其他预设（SCNU 蓝、青、酒红、灰蓝）及"从一个校色推导整套
 配色"的方法见 `references/beamer-css.md`。
 
-**九个变量之外不要再写 `section.*` 规则。** 主题已内置十个单页样式类
-（`small-text`、`large-text`、`large-table`、`tight`、`vcenter`、`center-table`、`small-table`、
+**九个变量之外不要再写 `section.*` 规则。** 主题已内置十一个单页样式类
+（`small-text`、`large-text`、`large-table`、`clean-table`、`tight`、`vcenter`、`center-table`、`small-table`、
 `wide-table`、`wide-defblock`、`wide-quote`），用 `<!-- _class: 名称 -->` 直接调用即可。
+另有几种版式块：标签框 `labelbox`、卡片 `cardrow`（有先后顺序时用 `cardrow arrows`）、横幅 `banner`、
+附录目录 `toc` 与返回按钮 `back-to-toc`，示例见 `assets/example_deck.md`。
 若某条规则两个 deck 都需要，应写进 `beamer.css`，而不是各自复制到 frontmatter。
 
 ## 命令行渲染
